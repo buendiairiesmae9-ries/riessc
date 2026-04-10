@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Interactive Personal Profile </title>
+    
+    <style>
+        :root {
+            --primary-color: #d11cbc;
+            --bg-color: #c9ee83;
+            --card-bg: #fec056;
+            --text-color: #333;
+            --highlight: #fff9c4;
+            --hover-item: #e3f2fd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+      /* Header  Profile Section */
+        header {
+            text-align: center;
+            border-bottom: 2px solid #ea9a23;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Profile Section Styles */
+        .profile-pic-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 15px;
+            cursor: pointer;
+        }
+
+        #profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+        }
+
+        .edit-overlay {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: var(--primary-color);
+            color: white;
+            padding: 8px;
+            border-radius: 50%;
+            font-size: 12px;
+        }
+
+        .editable-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+      /* Styling for the input fields that appear during editing */
+        .inline-input {
+            font-size: inherit;
+            font-family: inherit;
+            font-weight: inherit;
+            padding: 5px;
+            width: 80%;
+        }
+
+        /* List Sections */
+        section {
+            margin-bottom: 30px;
+        }
+
+       /* Decorative Header for Sections */
+        h3 {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+       /* List items for Skills and Hobbies */
+        li {
+            background: #fff;
+            border: 1px solid #ddd;
+            margin: 5px 0;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        li:hover {
+            background-color: var(--hover-item);
+        }
+       /* Highlight style for selected items */
+        li.selected {
+            background-color: var(--highlight);
+            border-color: #fbc02d;
+        }
+
+        li.dragging {
+            opacity: 0.5;
+            background: #cbd5e0;
+        }
+
+        .btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-edit { 
+            background: none;
+            color: var(--primary-color);
+         }
+
+        .btn-add {
+             background: #c8c8b7; 
+             color: rgb(8, 8, 8);
+             }
+
+        .btn-delete {
+             background: #e74c3c; 
+             color: rgb(169, 219, 237); 
+            }
+
+        .btn-reset { 
+            background: #3e9052; 
+            color: white; 
+            width: 100%; 
+            margin-top: 20px;
+             padding: 10px; 
+             font-weight: bold;
+            }
+
+        .hidden {
+             display: none; 
+            }
+       /* education  styling */
+        .education-item {
+            padding: 10px;
+            border: 1px dashed #ccc;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="profile-pic-container" id="pic-trigger">
+            <img id="profile-img" src="IMG_20250223_120509_435.webp" alt="Profile">
+            <div class="edit-overlay">📸</div>
+            <input type="file" id="file-input" class="hidden" accept="image/*">
+        </div>
+
+        <div class="editable-container">
+            <h1 id="user-name">Iries Mae</h1>
+            <button class="btn btn-edit" onclick="editField('user-name')">✎Edit</button>
+        </div>
+
+        <div class="editable-container">
+            <p id="user-bio">Run, Don't Stop</p>
+            <button class="btn btn-edit" onclick="editField('user-bio')">✎Edit</button>
+            
+        </div>
+    </header>
+
+    <section id="skills-section">
+        <h3>Skills 
+            <div>
+                <button class="btn btn-add" onclick="showInput('skill-input-container')"> +Add</button>
+                <button class="btn btn-delete" onclick="deleteSelected('skills-list')"> ✘Delete</button>
+            </div>
+        </h3>
+        <div id="skill-input-container" class="hidden">
+            <input type="text" id="new-skill" placeholder="Type skill and press Enter..." onkeypress="handleListInput(event, 'skills-list')">
+        </div>
+        <ul id="skills-list" ondragover="handleDragOver(event)">
+            <li draggable="true" ondragstart="handleDragStart(event)">little knowledge in  html and css</li>
+            <li draggable="true" ondragstart="handleDragStart(event)">creativity</li>
+            <li draggable="true" ondragstart="handleDragStart(event)">Time Management</li>
+            <li draggable="true" ondragstart="handleDragStart(event)">Communication</li>
+            
+        </ul>
+    </section>
+
+    <section id="education-section">
+        <h3>Education 
+            <button class="btn btn-add" onclick="addEducation()"> +Add</button>
+        </h3>
+        <div id="edu-list">
+            <div class="education-item">
+                <div class="editable-container">
+                    <strong class="edu-school">Partido State University</strong>
+                    <button class="btn btn-edit" onclick="editInline(this)">✎ Edit</button>
+                </div>
+                <div class="editable-container">
+                    <span class="edu-course">BS in Information Technology</span> | <span class="edu-year">2025-2026</span>
+                    <button class="btn btn-edit" onclick="editInline(this)">✎Edit</button>
+                </div>
+                <button class="btn btn-delete" onclick="this.parentElement.remove(); saveAll();">✘Remove</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="hobbies-section">
+        <h3>Hobbies
+            <div>
+                <button class="btn btn-add" onclick="showInput('hobby-input-container')">+Add</button>
+                <button class="btn btn-delete" onclick="deleteSelected('hobbies-list')">✘Delete</button>
+            </div>
+        </h3>
+        <div id="hobby-input-container" class="hidden">
+            <input type="text" id="new-hobby" placeholder="Type hobby and press Enter..." onkeypress="handleListInput(event, 'hobbies-list')">
+        </div>
+        <ul id="hobbies-list" ondragover="handleDragOver(event)">
+            <li draggable="true" ondragstart="handleDragStart(event)">doodling</li>
+            <li draggable="true" ondragstart="handleDragStart(event)">lettering</li>
+            <li draggable="true" ondragstart="handleDragStart(event)">sleeping</li>
+            <li draggable="true" ondragstart="handleDragStart(event)">watching drama and anime</li>
+        </ul>
+    </section>
+
+    <button class="btn btn-reset" onclick="resetPage()">↩️ RESET TO DEFAULT</button>
+</div>
+
+<script>
+
+    /* profile picture */
+    const picTrigger = document.getElementById('pic-trigger');
+    const fileInput = document.getElementById('file-input');
+    const profileImg = document.getElementById('profile-img');
+
+    picTrigger.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                profileImg.src = e.target.result;
+                saveAll();
+                console.log("Profile picture updated");
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    /*  INLINE EDITING  (Name, Bio, Edu)  */
+    function editField(id) {
+        const el = document.getElementById(id);
+        const currentText = el.innerText;
+        const input = document.createElement('input');
+        input.value = currentText;
+        input.className = 'inline-input';
+        
+        const save = () => {
+            el.innerText = input.value;
+            input.replaceWith(el);
+            saveAll();
+            console.log(`${id} edited to: ${input.value}`);
+        };
+
+        input.onblur = save;
+        input.onkeydown = (e) => { if(e.key === 'Enter') save(); };
+
+        el.replaceWith(input);
+        input.focus();
+    }
+
+    /* Secondary helper for nested elements (Education)*/
+    function editInline(btn) {
+        const target = btn.previousElementSibling;
+        const currentText = target.innerText;
+        const input = document.createElement('input');
+        input.value = currentText;
+        
+        const save = () => {
+            target.innerText = input.value;
+            input.remove();
+            target.style.display = "inline";
+            saveAll();
+            console.log("Education record updated");
+        };
+
+        input.onblur = save;
+        input.onkeydown = (e) => { if(e.key === 'Enter') save(); };
+        
+        target.style.display = "none";
+        target.parentNode.insertBefore(input, target.nextSibling);
+        input.focus();
+    }
+
+    /*  skills & hobbies list   */
+    function showInput(id) {
+        const container = document.getElementById(id);
+        container.classList.remove('hidden');
+        container.querySelector('input').focus();
+    }
+
+    function handleListInput(e, listId) {
+        if (e.key === 'Enter' && e.target.value.trim() !== "") {
+            addListItem(listId, e.target.value);
+            e.target.value = "";
+            e.target.parentElement.classList.add('hidden');
+        }
+    }
+
+    function addListItem(listId, text) {
+        const li = document.createElement('li');
+        li.innerText = text;
+        li.draggable = true;
+        li.setAttribute('ondragstart', 'handleDragStart(event)');
+        
+        const list = document.getElementById(listId);
+        list.appendChild(li);
+        saveAll();
+        console.log(`Item added to ${listId}: ${text}`);
+    }
+
+    /* Event Delegation for clicking and selecting items*/
+    document.addEventListener('click', (e) => {
+        if (e.target.tagName === 'LI' && (e.target.parentElement.id.includes('list'))) {
+            if (!e.ctrlKey && !e.metaKey) {
+                // Single selection: Clear others in the same list
+                const siblings = e.target.parentElement.querySelectorAll('li');
+                siblings.forEach(s => { if(s !== e.target) s.classList.remove('selected'); });
+            }
+            e.target.classList.toggle('selected');
+            console.log("Item selection toggled");
+        }
+    });
+
+    function deleteSelected(listId) {
+        const list = document.getElementById(listId);
+        const selected = list.querySelectorAll('.selected');
+        selected.forEach(item => item.remove());
+        saveAll();
+        console.log(`Selected items deleted from ${listId}`);
+    }
+
+    /* drag and drop */
+    let draggedItem = null;
+
+    function handleDragStart(e) {
+        draggedItem = e.target;
+        e.target.classList.add('dragging');
+        console.log("Drag started");
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        const list = e.currentTarget;
+        const afterElement = getDragAfterElement(list, e.clientY);
+        if (afterElement == null) {
+            list.appendChild(draggedItem);
+        } else {
+            list.insertBefore(draggedItem, afterElement);
+        }
+    }
+
+    document.addEventListener('dragend', (e) => {
+        if (draggedItem) {
+            draggedItem.classList.remove('dragging');
+            draggedItem = null;
+            saveAll();
+            console.log("Reordering complete");
+        }
+    });
+
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('li:not(.dragging)')];
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    /* education */
+    function addEducation() {
+        const list = document.getElementById('edu-list');
+        const newItem = document.createElement('div');
+        newItem.className = 'education-item';
+        newItem.innerHTML = `
+            <div class="editable-container">
+                <strong class="edu-school">New School</strong>
+                <button class="btn btn-edit" onclick="editInline(this)"><i class="fas fa-pen"></i></button>
+            </div>
+            <div class="editable-container">
+                <span class="edu-course">Course Name</span> | <span class="edu-year">Year</span>
+                <button class="btn btn-edit" onclick="editInline(this)"><i class="fas fa-pen"></i></button>
+            </div>
+            <button class="btn btn-delete" onclick="this.parentElement.remove(); saveAll();"><i class="fas fa-times"></i> Remove</button>
+        `;
+        list.appendChild(newItem);
+        saveAll();
+        console.log("Education record added");
+    }
+
+    /* storage and reset*/
+    function saveAll() {
+        const data = {
+            name: document.getElementById('user-name').innerText,
+            bio: document.getElementById('user-bio').innerText,
+            img: profileImg.src,
+            skills: Array.from(document.querySelectorAll('#skills-list li')).map(li => li.innerText),
+            hobbies: Array.from(document.querySelectorAll('#hobbies-list li')).map(li => li.innerText),
+            education: document.getElementById('edu-list').innerHTML
+        };
+        localStorage.setItem('userProfile', JSON.stringify(data));
+    }
+
+    function loadData() {
+        const data = JSON.parse(localStorage.getItem('userProfile'));
+        if (data) {
+            document.getElementById('user-name').innerText = data.name;
+            document.getElementById('user-bio').innerText = data.bio;
+            profileImg.src = data.img;
+            
+            /* Reload Skills */
+            const skillList = document.getElementById('skills-list');
+            skillList.innerHTML = '';
+            data.skills.forEach(s => addListItem('skills-list', s));
+
+            /* Reload Hobbies*/
+            const hobbyList = document.getElementById('hobbies-list');
+            hobbyList.innerHTML = '';
+            data.hobbies.forEach(h => addListItem('hobbies-list', h));
+
+            /* Reload Education */
+            document.getElementById('edu-list').innerHTML = data.education;
+            console.log("Data restored from Local Storage");
+        }
+    }
+
+    function resetPage() {
+        if(confirm("Are you sure you want to reset all data?")) {
+            localStorage.clear();
+            location.reload();
+            console.log("Page reset to defaults");
+        }
+    }
+
+    /* Initialize on load */
+    window.onload = loadData;
+</script>
+
+</body>
+</html>
